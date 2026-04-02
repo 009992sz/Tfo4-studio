@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TFO4 Audio Production · 多轨道多音色编曲站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #03060c);
+            font-family: 'Segoe UI', 'Poppins', monospace;
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .studio {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(100,150,255,0.3);
+        }
+
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #aaccff, #4a7eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            color: #88aaff;
+        }
+
+        .demo-selector {
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.4);
+            padding: 5px 15px;
+            border-radius: 40px;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            background: #2a3a4a;
+            border: 1px solid #4a7eff;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #cce4ff;
+        }
+
+            .demo-btn:hover {
+                background: #4a7eff;
+                color: #0a0f1a;
+                transform: scale(1.02);
+            }
+
+        .add-track-btn {
+            background: #4a7eff;
+            border: 1px solid #aaccff;
+            border-radius: 30px;
+            padding: 5px 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            font-weight: bold;
+        }
+
+            .add-track-btn:hover {
+                background: #6a9eff;
+                transform: scale(1.02);
+            }
+
+        .play-options {
+            display: flex;
+            gap: 15px;
+            background: rgba(0,0,0,0.4);
+            padding: 5px 15px;
+            border-radius: 40px;
+        }
+
+            .play-options label {
+                font-size: 12px;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                cursor: pointer;
+            }
+
+        .transport {
+            display: flex;
+            gap: 15px;
+        }
+
+        .transport-btn {
+            background: rgba(30,40,60,0.8);
+            border: 1px solid #4a7eff;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #cce4ff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .transport-btn:hover {
+                background: #4a7eff;
+                color: #0a0f1a;
+            }
+
+        .bpm-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.5);
+            padding: 5px 12px;
+            border-radius: 40px;
+        }
+
+            .bpm-control input {
+                width: 65px;
+                background: #1e2a3a;
+                border: 1px solid #4a7eff;
+                color: white;
+                padding: 5px 8px;
+                border-radius: 20px;
+                text-align: center;
+            }
+
+        .ai-credit {
+            font-size: 12px;
+            color: #88aaff;
+            background: rgba(74,126,255,0.2);
+            padding: 5px 12px;
+            border-radius: 30px;
+        }
+
+        .tracks-wrapper {
+            position: relative;
+            background: rgba(10,20,30,0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            border: 1px solid rgba(74,126,255,0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .tracks-scroll {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 550px;
+            position: relative;
+        }
+
+        .tracks-container {
+            position: relative;
+            min-width: fit-content;
+        }
+
+        .track {
+            display: flex;
+            margin-bottom: 2px;
+            background: rgba(0,0,0,0.4);
+        }
+
+        .track-info {
+            width: 180px;
+            padding: 12px;
+            background: rgba(30,40,60,0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+        }
+
+        .track-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .track-instrument {
+            font-size: 11px;
+            color: #88aaff;
+            cursor: pointer;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+            .track-instrument:hover {
+                background: #4a7eff;
+                color: white;
+            }
+
+        .track-piano {
+            display: flex;
+            gap: 4px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            flex: 1;
+            position: relative;
+        }
+
+        .note-cell {
+            min-width: 44px;
+            width: 44px;
+            height: 58px;
+            background: rgba(40,60,80,0.5);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.1s;
+            border: 1px solid rgba(100,150,200,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+            .note-cell.active {
+                background: linear-gradient(135deg, #4a7eff, #88aaff);
+                box-shadow: 0 0 12px #4a7eff;
+                border-color: #fff;
+            }
+
+            .note-cell .pitch-badge {
+                font-size: 9px;
+                background: rgba(0,0,0,0.6);
+                padding: 2px 4px;
+                border-radius: 12px;
+                margin-top: 4px;
+            }
+
+            .note-cell:hover {
+                background: rgba(100,150,255,0.6);
+                transform: scale(1.02);
+            }
+
+        .delete-track-btn {
+            background: #ff5544;
+            border: none;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 10px;
+            cursor: pointer;
+            color: white;
+            margin-top: 4px;
+        }
+
+            .delete-track-btn:hover {
+                background: #ff7766;
+            }
+
+        .delete-btn {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 18px;
+            height: 18px;
+            background: #ff5544;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .note-cell:hover .delete-btn {
+            display: flex;
+        }
+
+        .playhead-line-fixed {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #ffaa44;
+            box-shadow: 0 0 10px #ffaa44;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        .playhead-handle {
+            position: absolute;
+            top: -8px;
+            left: -6px;
+            width: 16px;
+            height: 16px;
+            background: #ffaa44;
+            border-radius: 50%;
+            cursor: grab;
+            pointer-events: auto;
+            z-index: 10001;
+        }
+
+            .playhead-handle:active {
+                cursor: grabbing;
+            }
+
+        .instrument-library {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(74,126,255,0.3);
+        }
+
+        .library-title {
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: #aaccff;
+        }
+
+        .instrument-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .inst-item {
+            background: #2a3a4a;
+            border: 1px solid #4a7eff;
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+            .inst-item:hover {
+                background: #4a7eff;
+                transform: scale(1.02);
+            }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4a7effcc;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 13px;
+            z-index: 1100;
+            animation: fadeOut 2s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .pitch-btn {
+            background: #2a3a4a;
+            border: 1px solid #4a7eff;
+            border-radius: 24px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+            .pitch-btn:hover {
+                background: #4a7eff;
+                transform: scale(1.02);
+                box-shadow: 0 0 12px #4a7eff;
+                border-color: #ffffff;
+            }
+
+        @media (max-width: 800px) {
+            .note-cell {
+                min-width: 34px;
+                width: 34px;
+                height: 48px;
+            }
+
+            .track-info {
+                width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="studio">
+        <div class="header">
+            <div class="logo-area">
+                <div class="logo">🎵 TFO4 Audio Production</div>
+                <div class="logo-sub">multi-track · unique instruments</div>
+            </div>
+            <div class="demo-selector" id="demoSelector">
+                <span style="font-size:12px; margin-right:5px;">🎼 演示曲风:</span>
+                <button class="demo-btn" data-demo="pop">🎧 轻快电子</button>
+                <button class="demo-btn" data-demo="trap">🎤 Trap嘻哈</button>
+                <button class="demo-btn" data-demo="ambient">🌊 梦幻氛围</button>
+                <button class="demo-btn" data-demo="disco">🪩 Disco舞曲</button>
+                <button class="demo-btn" data-demo="epic">🎬 电影史诗</button>
+                <button class="add-track-btn" id="addTrackBtn">➕ 添加新轨道</button>
+            </div>
+            <div class="play-options">
+                <label><input type="radio" name="playMode" value="fromHead" checked> 🎵 从头播放</label>
+                <label><input type="radio" name="playMode" value="fromLine"> 📍 从播放线开始</label>
+            </div>
+            <div class="bpm-control"><span>🎛️ BPM</span><input type="number" id="bpmInput" value="120" step="5" min="60" max="180"></div>
+            <div class="transport">
+                <button class="transport-btn" id="playBtn">▶ 播放</button>
+                <button class="transport-btn" id="stopBtn">⏹️ 停止</button>
+                <button class="transport-btn" id="clearBtn">🗑️ 清空</button>
+            </div>
+            <div class="volume-master"><span>🔊 总音量</span><input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.55" style="width:90px"></div>
+            <div class="ai-credit">🤖 Powered by DeepSeek</div>
+        </div>
+
+        <div class="tracks-wrapper" id="tracksWrapper">
+            <div class="tracks-scroll" id="tracksScroll">
+                <div class="tracks-container" id="tracksContainer" style="position: relative;"></div>
+            </div>
+        </div>
+
+        <div class="instrument-library">
+            <div class="library-title">🎸 乐器库 (悬停预览音色 | 点击分配到当前轨道) — 32种独特音色</div>
+            <div class="instrument-grid" id="instrumentGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let isPlaying = false;
+        let currentStep = 0;
+        let nextTimeout = null;
+        let bpm = 120;
+        let masterGain = null;
+        let playheadPos = 0;
+        let selectedTrackIndex = 0;
+        let playheadLine = null;
+        let cellWidth = 48;
+        let trackIdCounter = 4; // 从4开始，因为已有4个默认轨道
+
+        // 默认轨道
+        let tracks = [
+            { id: 0, name: "🎹 旋律", instrument: "piano", notes: Array(32).fill().map(() => ({ active: false, pitch: 0 })), volume: 0.5 },
+            { id: 1, name: "🥁 鼓组", instrument: "kick", notes: Array(32).fill().map(() => ({ active: false, pitch: 0 })), volume: 0.6 },
+            { id: 2, name: "🎸 贝斯", instrument: "bass", notes: Array(32).fill().map(() => ({ active: false, pitch: 0 })), volume: 0.5 },
+            { id: 3, name: "✨ 和弦垫", instrument: "pad", notes: Array(32).fill().map(() => ({ active: false, pitch: 0 })), volume: 0.45 }
+        ];
+
+        // 32种独特音色乐器库
+        const instrumentLibrary = [
+            { id: "piano", name: "🎹 三角钢琴", previewPitch: 4, type: "melody" },
+            { id: "bass", name: "🎸 电贝斯", previewPitch: 2, type: "bass" },
+            { id: "pad", name: "✨ 梦幻弦乐", previewPitch: 5, type: "pad" },
+            { id: "lead", name: "🎵 主音合成器", previewPitch: 7, type: "lead" },
+            { id: "kick", name: "🥁 底鼓", previewPitch: null, type: "drum" },
+            { id: "snare", name: "🥁 军鼓", previewPitch: null, type: "drum" },
+            { id: "hihat", name: "🥁 踩镲", previewPitch: null, type: "drum" },
+            { id: "crash", name: "🥁 吊镲", previewPitch: null, type: "drum" },
+            { id: "tom", name: "🥁 通鼓", previewPitch: null, type: "drum" },
+            { id: "electricGuitar", name: "🎸 电吉他", previewPitch: 4, type: "melody" },
+            { id: "string", name: "🎻 大提琴", previewPitch: 5, type: "pad" },
+            { id: "flute", name: "🎵 长笛", previewPitch: 7, type: "melody" },
+            { id: "synth", name: "🎛️ 科幻合成器", previewPitch: 6, type: "lead" },
+            { id: "organ", name: "🎹 教堂风琴", previewPitch: 4, type: "pad" },
+            { id: "xylophone", name: "🎵 木琴", previewPitch: 5, type: "melody" },
+            { id: "harp", name: "🎵 竖琴", previewPitch: 4, type: "pad" },
+            { id: "trumpet", name: "🎺 小号", previewPitch: 7, type: "lead" },
+            { id: "saxophone", name: "🎷 萨克斯", previewPitch: 7, type: "lead" },
+            { id: "violin", name: "🎻 小提琴", previewPitch: 5, type: "melody" },
+            { id: "cello", name: "🎻 大提琴", previewPitch: 4, type: "pad" },
+            { id: "clarinet", name: "🎵 单簧管", previewPitch: 6, type: "melody" },
+            { id: "oboe", name: "🎵 双簧管", previewPitch: 7, type: "melody" },
+            { id: "frenchHorn", name: "🎵 圆号", previewPitch: 5, type: "pad" },
+            { id: "tuba", name: "🎵 大号", previewPitch: 2, type: "bass" },
+            { id: "kalimba", name: "🎵 卡林巴", previewPitch: 5, type: "melody" },
+            { id: "musicBox", name: "🎵 八音盒", previewPitch: 7, type: "melody" },
+            { id: "choir", name: "🎤 人声合唱", previewPitch: 5, type: "pad" },
+            { id: "bell", name: "🔔 钟琴", previewPitch: 7, type: "melody" },
+            { id: "drumKit", name: "🥁 架子鼓组", previewPitch: null, type: "drum" }
+        ];
+
+        // 音色生成器
+        const soundGenerators = {
+            piano: (ctx, dest, time, vol, freq) => {
+                const osc1 = ctx.createOscillator(); osc1.type = "triangle"; osc1.frequency.value = freq;
+                const osc2 = ctx.createOscillator(); osc2.type = "sine"; osc2.frequency.value = freq * 2.01;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.6);
+                osc1.connect(gain); osc2.connect(gain); gain.connect(dest);
+                osc1.start(time); osc1.stop(time + 0.6); osc2.start(time); osc2.stop(time + 0.55);
+            },
+            bass: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = freq * 0.5;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.5, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.45);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.45);
+            },
+            pad: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq * 0.75;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 1.2);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 1.2);
+            },
+            lead: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "square"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.5);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.5);
+            },
+            electricGuitar: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.55);
+                const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = freq * 2;
+                osc.connect(filter); filter.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.55);
+            },
+            string: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.9);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.9);
+            },
+            flute: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.6);
+                const filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 2000;
+                osc.connect(filter); filter.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.6);
+            },
+            synth: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.5, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.7);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.7);
+            },
+            organ: (ctx, dest, time, vol, freq) => {
+                const osc1 = ctx.createOscillator(); osc1.type = "triangle"; osc1.frequency.value = freq;
+                const osc2 = ctx.createOscillator(); osc2.type = "square"; osc2.frequency.value = freq * 1.5;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.8);
+                osc1.connect(gain); osc2.connect(gain); gain.connect(dest);
+                osc1.start(time); osc1.stop(time + 0.8); osc2.start(time); osc2.stop(time + 0.8);
+            },
+            xylophone: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.25);
+            },
+            harp: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "triangle"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.7);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.7);
+            },
+            trumpet: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "square"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.5, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.5);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.5);
+            },
+            saxophone: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.6);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.6);
+            },
+            violin: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.7);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.7);
+            },
+            cello: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq * 0.75;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.9);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.9);
+            },
+            clarinet: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.6);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.6);
+            },
+            oboe: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.55);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.55);
+            },
+            frenchHorn: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq * 0.5;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.8);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.8);
+            },
+            tuba: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = freq * 0.3;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.7);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.7);
+            },
+            kalimba: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.3);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.3);
+            },
+            musicBox: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.5);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.5);
+            },
+            choir: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.8);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.8);
+            },
+            bell: (ctx, dest, time, vol, freq) => {
+                const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.45, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.4);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.4);
+            }
+        };
+
+        // 鼓组音色生成器
+        const drumGenerators = {
+            kick: (ctx, dest, time, vol) => {
+                const osc = ctx.createOscillator(); osc.type = "sine";
+                osc.frequency.setValueAtTime(80, time); osc.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.55, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.25);
+            },
+            snare: (ctx, dest, time, vol) => {
+                const noise = ctx.createBufferSource();
+                const bufferSize = ctx.sampleRate * 0.18;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+                noise.buffer = buffer;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.5, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+                noise.connect(gain); gain.connect(dest);
+                noise.start(time); noise.stop(time + 0.2);
+                const tone = ctx.createOscillator(); tone.type = "triangle"; tone.frequency.value = 200;
+                const toneGain = ctx.createGain(); toneGain.gain.setValueAtTime(vol * 0.3, time); toneGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+                tone.connect(toneGain); toneGain.connect(dest);
+                tone.start(time); tone.stop(time + 0.12);
+            },
+            hihat: (ctx, dest, time, vol) => {
+                const noise = ctx.createBufferSource();
+                const bufferSize = ctx.sampleRate * 0.07;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+                noise.buffer = buffer;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.35, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.07);
+                noise.connect(gain); gain.connect(dest);
+                noise.start(time); noise.stop(time + 0.07);
+            },
+            crash: (ctx, dest, time, vol) => {
+                const noise = ctx.createBufferSource();
+                const bufferSize = ctx.sampleRate * 0.6;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+                noise.buffer = buffer;
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.5);
+                noise.connect(gain); gain.connect(dest);
+                noise.start(time); noise.stop(time + 0.5);
+            },
+            tom: (ctx, dest, time, vol) => {
+                const osc = ctx.createOscillator(); osc.type = "sine";
+                osc.frequency.setValueAtTime(120, time); osc.frequency.exponentialRampToValueAtTime(80, time + 0.2);
+                const gain = ctx.createGain(); gain.gain.setValueAtTime(vol * 0.5, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+                osc.connect(gain); gain.connect(dest);
+                osc.start(time); osc.stop(time + 0.25);
+            },
+            drumKit: (ctx, dest, time, vol) => {
+                const r = Math.random();
+                if (r < 0.33) drumGenerators.kick(ctx, dest, time, vol);
+                else if (r < 0.66) drumGenerators.snare(ctx, dest, time, vol);
+                else drumGenerators.hihat(ctx, dest, time, vol);
+            }
+        };
+
+        function getFrequency(p) { return 261.63 * Math.pow(2, p / 12); }
+        function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+
+        function playSound(track, note, timeOffset = 0, isPreview = false) {
+            if (!audioCtx || !masterGain) return;
+            const now = audioCtx.currentTime + timeOffset;
+            const masterVol = parseFloat(document.getElementById('masterVolume').value);
+            let vol = Math.min(0.55, track.volume * masterVol * 0.7);
+            if (isPreview) vol = Math.min(0.35, vol * 0.6);
+
+            if (drumGenerators[track.instrument]) {
+                drumGenerators[track.instrument](audioCtx, masterGain, now, vol);
+                return;
+            }
+            const freq = getFrequency(note.pitch);
+            const gen = soundGenerators[track.instrument];
+            if (gen) gen(audioCtx, masterGain, now, vol, freq);
+            else soundGenerators.piano(audioCtx, masterGain, now, vol, freq);
+        }
+
+        function previewInstrument(instrumentId, previewPitch) {
+            if (!audioCtx) return;
+            if (previewPitch === null && drumGenerators[instrumentId]) {
+                drumGenerators[instrumentId](audioCtx, masterGain, audioCtx.currentTime, 0.3);
+                return;
+            }
+            if (previewPitch !== null) {
+                const freq = getFrequency(previewPitch);
+                const gen = soundGenerators[instrumentId];
+                if (gen) gen(audioCtx, masterGain, audioCtx.currentTime, 0.35, freq);
+                else soundGenerators.piano(audioCtx, masterGain, audioCtx.currentTime, 0.35, freq);
+            }
+        }
+
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = parseFloat(document.getElementById('masterVolume').value);
+            masterGain.connect(audioCtx.destination);
+        }
+
+        function getPlayMode() { return document.querySelector('input[name="playMode"]:checked').value; }
+
+        function startPlayback() {
+            if (isPlaying) return;
+            if (!audioCtx) initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            isPlaying = true;
+            let start = getPlayMode() === "fromLine" ? playheadPos : 0;
+            currentStep = start;
+            const stepSec = (60 / bpm) / 4;
+            let nextTime = audioCtx.currentTime;
+            function step() {
+                if (!isPlaying) return;
+                const now = audioCtx.currentTime;
+                while (nextTime <= now + 0.05) {
+                    for (let t = 0; t < tracks.length; t++) {
+                        const n = tracks[t].notes[currentStep];
+                        if (n && n.active) playSound(tracks[t], n, nextTime - now, false);
+                    }
+                    playheadPos = currentStep;
+                    updatePlayheadPosition();
+                    currentStep = (currentStep + 1) % 32;
+                    nextTime += stepSec;
+                }
+                nextTimeout = requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        function stopPlayback() { isPlaying = false; if (nextTimeout) cancelAnimationFrame(nextTimeout); nextTimeout = null; }
+
+        function updateCellWidth() {
+            const firstTrack = document.querySelector('.track-piano');
+            if (firstTrack) {
+                const firstCell = firstTrack.querySelector('.note-cell');
+                if (firstCell) {
+                    cellWidth = firstCell.offsetWidth + 4;
+                }
+            }
+        }
+
+        function getFirstNoteLeft() {
+            const firstTrack = document.querySelector('.track-piano');
+            if (!firstTrack) return 0;
+            const firstCell = firstTrack.querySelector('.note-cell');
+            if (!firstCell) return 0;
+            const containerRect = document.getElementById('tracksContainer').getBoundingClientRect();
+            const cellRect = firstCell.getBoundingClientRect();
+            return cellRect.left - containerRect.left;
+        }
+
+        function updatePlayheadPosition() {
+            if (!playheadLine) return;
+            const firstNoteLeft = getFirstNoteLeft();
+            const leftPos = firstNoteLeft + (playheadPos * cellWidth);
+            playheadLine.style.left = leftPos + 'px';
+        }
+
+        function initPlayhead() {
+            const container = document.getElementById('tracksContainer');
+            if (!container) return;
+            const existing = document.getElementById('playheadLineFixed');
+            if (existing) existing.remove();
+            const line = document.createElement('div');
+            line.id = 'playheadLineFixed';
+            line.className = 'playhead-line-fixed';
+            line.innerHTML = '<div class="playhead-handle" id="playheadHandle"></div>';
+            container.appendChild(line);
+            playheadLine = line;
+            updateCellWidth();
+            playheadPos = 0;
+            updatePlayheadPosition();
+            const handle = document.getElementById('playheadHandle');
+            const scrollContainer = document.getElementById('tracksScroll');
+            const wrapper = document.getElementById('tracksWrapper');
+            let dragging = false;
+            handle.addEventListener('mousedown', (e) => { e.stopPropagation(); dragging = true; document.body.style.cursor = 'ew-resize'; });
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                const firstNoteLeft = getFirstNoteLeft();
+                const wrapperRect = wrapper.getBoundingClientRect();
+                let x = e.clientX - wrapperRect.left + scrollContainer.scrollLeft;
+                let newStep = Math.round((x - firstNoteLeft) / cellWidth);
+                newStep = Math.max(0, Math.min(31, newStep));
+                playheadPos = newStep;
+                updatePlayheadPosition();
+            });
+            window.addEventListener('mouseup', () => { dragging = false; document.body.style.cursor = ''; });
+            scrollContainer.addEventListener('scroll', () => updatePlayheadPosition());
+            window.addEventListener('resize', () => { updateCellWidth(); updatePlayheadPosition(); });
+        }
+
+        // 添加新轨道
+        function addNewTrack() {
+            const newId = trackIdCounter++;
+            const newTrack = {
+                id: newId,
+                name: `🎵 轨道 ${tracks.length + 1}`,
+                instrument: "piano",
+                notes: Array(32).fill().map(() => ({ active: false, pitch: 0 })),
+                volume: 0.5
+            };
+            tracks.push(newTrack);
+            renderTracks();
+            showToast(`✅ 已添加新轨道: ${newTrack.name}`);
+        }
+
+        // 删除轨道
+        function deleteTrack(trackId) {
+            if (tracks.length <= 1) {
+                showToast("❌ 至少保留一个轨道");
+                return;
+            }
+            const index = tracks.findIndex(t => t.id === trackId);
+            if (index !== -1) {
+                tracks.splice(index, 1);
+                renderTracks();
+                showToast(`🗑️ 已删除轨道`);
+            }
+        }
+
+        function assignInstrumentToTrack(instId, instName) {
+            if (selectedTrackIndex >= 0 && selectedTrackIndex < tracks.length) {
+                tracks[selectedTrackIndex].instrument = instId;
+                renderTracks();
+                showToast(`✅ "${tracks[selectedTrackIndex].name}" 已切换为: ${instName}`);
+            } else {
+                showToast(`❌ 请先点击选中一个轨道`);
+            }
+        }
+
+        function renderInstrumentLibrary() {
+            const grid = document.getElementById('instrumentGrid');
+            grid.innerHTML = '';
+            instrumentLibrary.forEach(inst => {
+                const btn = document.createElement('div'); btn.className = 'inst-item'; btn.textContent = inst.name;
+                btn.onmouseenter = () => { if (audioCtx) previewInstrument(inst.id, inst.previewPitch); };
+                btn.onclick = () => assignInstrumentToTrack(inst.id, inst.name);
+                grid.appendChild(btn);
+            });
+        }
+
+        function deleteNote(trackIdx, step) {
+            tracks[trackIdx].notes[step] = { active: false, pitch: 0 };
+            renderTracks();
+        }
+
+        function openPitchPicker(trackIdx, step) {
+            const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+            const modal = document.createElement('div'); modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:1000;';
+            const panel = document.createElement('div'); panel.style.cssText = 'background:#1e2a3a;border-radius:32px;padding:24px;border:1px solid #4a7eff;width:400px;max-width:90%;';
+            panel.innerHTML = `<h3>🎵 选择音符音高 (单击预览，双击选择)</h3><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0;" id="pitchGrid"></div><button style="width:100%;padding:10px;background:#4a7eff;border:none;border-radius:28px;color:white;cursor:pointer;">取消</button>`;
+            const grid = panel.querySelector('#pitchGrid');
+            const curTrack = tracks[trackIdx];
+            for (let i = 0; i < 12; i++) {
+                const btn = document.createElement('div');
+                btn.className = 'pitch-btn';
+                btn.textContent = names[i];
+                let cnt = 0, timer = null;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    cnt++;
+                    if (cnt === 1) {
+                        if (audioCtx) playSound(curTrack, { active: true, pitch: i }, 0, true);
+                        timer = setTimeout(() => { cnt = 0; }, 250);
+                    } else if (cnt === 2) {
+                        clearTimeout(timer);
+                        tracks[trackIdx].notes[step] = { active: true, pitch: i };
+                        renderTracks();
+                        if (audioCtx) playSound(tracks[trackIdx], { active: true, pitch: i }, 0, true);
+                        document.body.removeChild(modal);
+                        showToast(`✅ 音符已设为: ${names[i]} (第${step + 1}拍)`);
+                        cnt = 0;
+                    }
+                };
+                grid.appendChild(btn);
+            }
+            const close = panel.querySelector('button'); close.onclick = () => document.body.removeChild(modal);
+            modal.appendChild(panel); modal.onclick = (e) => { if (e.target === modal) document.body.removeChild(modal); };
+            document.body.appendChild(modal);
+        }
+
+        function renderTracks() {
+            const container = document.getElementById('tracksContainer');
+            container.innerHTML = '';
+            for (let t = 0; t < tracks.length; t++) {
+                const tr = tracks[t];
+                const div = document.createElement('div'); div.className = 'track';
+                div.onclick = (e) => {
+                    if (!e.target.classList.contains('delete-track-btn')) {
+                        selectedTrackIndex = t;
+                        showToast(`🎛️ 已选中轨道 "${tr.name}"`);
+                    }
+                };
+                div.innerHTML = `
+                    <div class="track-info">
+                        <div class="track-name">${tr.name}</div>
+                        <div class="track-instrument" data-track="${t}">🎵 ${tr.instrument}</div>
+                        <input type="range" min="0" max="0.9" step="0.02" value="${tr.volume}" class="track-vol" data-track="${t}" style="width:80px">
+                        <button class="delete-track-btn" data-track-id="${tr.id}">🗑️ 删除轨道</button>
+                    </div>
+                    <div class="track-piano" id="track-${t}"></div>
+                `;
+                const piano = div.querySelector(`.track-piano`);
+                for (let s = 0; s < 32; s++) {
+                    const note = tr.notes[s];
+                    const active = note && note.active;
+                    const pitch = note ? note.pitch : 0;
+                    const pitchNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+                    const cell = document.createElement('div');
+                    cell.className = `note-cell ${active ? 'active' : ''}`;
+                    cell.innerHTML = `<span>${s + 1}</span><span class="pitch-badge">${active ? pitchNames[pitch % 12] : '─'}</span><div class="delete-btn" data-track="${t}" data-step="${s}">✕</div>`;
+                    cell.onmouseenter = () => { const n = tracks[t].notes[s]; if (n && n.active && audioCtx) playSound(tracks[t], n, 0, true); };
+                    cell.onclick = (e) => { if (!e.target.classList.contains('delete-btn')) openPitchPicker(t, s); };
+                    const del = cell.querySelector('.delete-btn');
+                    del.onclick = (e) => { e.stopPropagation(); deleteNote(t, s); };
+                    piano.appendChild(cell);
+                }
+                container.appendChild(div);
+                const vol = div.querySelector('.track-vol');
+                vol.addEventListener('input', (e) => { tracks[t].volume = parseFloat(e.target.value); });
+                const instBtn = div.querySelector('.track-instrument');
+                instBtn.addEventListener('click', (e) => { e.stopPropagation(); selectedTrackIndex = t; showToast(`🎛️ 选中轨道 "${tr.name}"，点击乐器库分配`); });
+                const delTrackBtn = div.querySelector('.delete-track-btn');
+                delTrackBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteTrack(tr.id); });
+            }
+            updateCellWidth();
+            initPlayhead();
+        }
+
+        function clearAll() {
+            for (let t of tracks) t.notes = Array(32).fill().map(() => ({ active: false, pitch: 0 }));
+            renderTracks();
+            showToast('🗑️ 已清空所有音符');
+        }
+
+        function updateBPM() { bpm = parseInt(document.getElementById('bpmInput').value); if (isPlaying) { stopPlayback(); startPlayback(); } }
+        function updateMaster() { if (masterGain) masterGain.gain.value = parseFloat(document.getElementById('masterVolume').value); }
+
+        // 演示曲风
+        const demos = {
+            pop: () => {
+                for (let t of tracks) t.notes = Array(32).fill().map(() => ({ active: false, pitch: 0 }));
+                const kick = [0, 4, 8, 12, 16, 20, 24, 28];
+                const snare = [4, 12, 20, 28];
+                const hat = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+                const drumTrack = tracks.find(t => t.name.includes("鼓组")) || tracks[1];
+                for (let i of kick) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of snare) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of hat) drumTrack.notes[i] = { active: true, pitch: 0 };
+                const melTrack = tracks.find(t => t.name.includes("旋律")) || tracks[0];
+                const mel = [0, 2, 4, 5, 7, 5, 4, 2, 0, 2, 4, 7, 9, 7, 5, 4, 7, 7, 9, 7, 5, 4, 2, 0, 4, 5, 7, 9, 7, 5, 4, 2];
+                for (let i = 0; i < 32; i++) melTrack.notes[i] = { active: true, pitch: mel[i] % 12 };
+                const bassTrack = tracks.find(t => t.name.includes("贝斯")) || tracks[2];
+                for (let i of [0, 8, 16, 24]) bassTrack.notes[i] = { active: true, pitch: 0 };
+                showToast('🎧 轻快电子风已加载');
+            },
+            trap: () => {
+                for (let t of tracks) t.notes = Array(32).fill().map(() => ({ active: false, pitch: 0 }));
+                const kick = [0, 6, 12, 14, 18, 24, 26, 30];
+                const snare = [4, 12, 20, 28];
+                const hat = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+                const drumTrack = tracks.find(t => t.name.includes("鼓组")) || tracks[1];
+                for (let i of kick) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of snare) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of hat) drumTrack.notes[i] = { active: true, pitch: 0 };
+                const melTrack = tracks.find(t => t.name.includes("旋律")) || tracks[0];
+                const mel = [0, 3, 5, 3, 0, 3, 5, 7, 5, 3, 2, 0, 2, 3, 5, 3, 0, 3, 5, 7, 8, 7, 5, 3, 5, 3, 2, 0, 2, 3, 5, 3];
+                for (let i = 0; i < 32; i++) melTrack.notes[i] = { active: true, pitch: mel[i] % 12 };
+                const bassTrack = tracks.find(t => t.name.includes("贝斯")) || tracks[2];
+                const bass = [0, 0, 5, 5, 7, 7, 5, 5, 0, 0, 5, 5, 7, 7, 5, 5, 0, 0, 5, 5, 7, 7, 5, 5, 0, 0, 5, 5, 7, 7, 5, 5];
+                for (let i = 0; i < 32; i++) bassTrack.notes[i] = { active: true, pitch: bass[i] % 12 };
+                showToast('🎤 Trap嘻哈风已加载');
+            },
+            ambient: () => {
+                for (let t of tracks) t.notes = Array(32).fill().map(() => ({ active: false, pitch: 0 }));
+                const kick = [0, 8, 16, 24];
+                const hat = [4, 12, 20, 28];
+                const drumTrack = tracks.find(t => t.name.includes("鼓组")) || tracks[1];
+                for (let i of kick) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of hat) drumTrack.notes[i] = { active: true, pitch: 0 };
+                const melTrack = tracks.find(t => t.name.includes("旋律")) || tracks[0];
+                const mel = [0, 4, 7, 4, 0, 4, 7, 9, 7, 4, 2, 0, 2, 4, 7, 4, 0, 4, 7, 9, 11, 9, 7, 4, 7, 4, 2, 0, 2, 4, 7, 4];
+                for (let i = 0; i < 32; i++) melTrack.notes[i] = { active: true, pitch: mel[i] % 12 };
+                const padTrack = tracks.find(t => t.name.includes("和弦垫")) || tracks[3];
+                const pad = [0, 4, 7, 4, 0, 4, 7, 7, 4, 4, 2, 2, 0, 0, 4, 4, 0, 4, 7, 7, 11, 11, 7, 7, 7, 4, 2, 2, 0, 0, 4, 4];
+                for (let i = 0; i < 32; i++) padTrack.notes[i] = { active: true, pitch: pad[i] % 12 };
+                showToast('🌊 梦幻氛围风已加载');
+            },
+            disco: () => {
+                for (let t of tracks) t.notes = Array(32).fill().map(() => ({ active: false, pitch: 0 }));
+                const kick = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+                const snare = [4, 12, 20, 28];
+                const hat = Array.from({ length: 32 }, (_, i) => i);
+                const drumTrack = tracks.find(t => t.name.includes("鼓组")) || tracks[1];
+                for (let i of kick) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of snare) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of hat) drumTrack.notes[i] = { active: true, pitch: 0 };
+                const melTrack = tracks.find(t => t.name.includes("旋律")) || tracks[0];
+                const mel = [0, 2, 4, 5, 7, 9, 7, 5, 4, 2, 0, 2, 4, 5, 7, 5, 7, 7, 9, 7, 5, 4, 2, 0, 4, 5, 7, 9, 7, 5, 4, 2];
+                for (let i = 0; i < 32; i++) melTrack.notes[i] = { active: true, pitch: mel[i] % 12 };
+                showToast('🪩 Disco舞曲风已加载');
+            },
+            epic: () => {
+                for (let t of tracks) t.notes = Array(32).fill().map(() => ({ active: false, pitch: 0 }));
+                const kick = [0, 8, 16, 24];
+                const snare = [4, 12, 20, 28];
+                const drumTrack = tracks.find(t => t.name.includes("鼓组")) || tracks[1];
+                for (let i of kick) drumTrack.notes[i] = { active: true, pitch: 0 };
+                for (let i of snare) drumTrack.notes[i] = { active: true, pitch: 0 };
+                const melTrack = tracks.find(t => t.name.includes("旋律")) || tracks[0];
+                const mel = [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2, 0, 2, 4, 5, 7, 9, 11, 9, 7, 5, 4, 2, 0, 2, 4, 5, 7, 9];
+                for (let i = 0; i < 32; i++) melTrack.notes[i] = { active: true, pitch: mel[i] % 12 };
+                const padTrack = tracks.find(t => t.name.includes("和弦垫")) || tracks[3];
+                const pad = [0, 4, 7, 4, 0, 4, 7, 7, 5, 5, 2, 2, 0, 0, 4, 4, 7, 7, 9, 9, 7, 7, 5, 5, 4, 4, 2, 2, 0, 0, 4, 4];
+                for (let i = 0; i < 32; i++) padTrack.notes[i] = { active: true, pitch: pad[i] % 12 };
+                showToast('🎬 电影史诗风已加载');
+            }
+        };
+
+        function loadDemo(style) {
+            if (demos[style]) demos[style]();
+            renderTracks();
+        }
+
+        function bind() {
+            document.getElementById('playBtn').onclick = () => { if (!audioCtx) initAudio(); startPlayback(); };
+            document.getElementById('stopBtn').onclick = () => { stopPlayback(); };
+            document.getElementById('clearBtn').onclick = clearAll;
+            document.getElementById('bpmInput').onchange = updateBPM;
+            document.getElementById('masterVolume').oninput = updateMaster;
+            document.getElementById('addTrackBtn').onclick = () => addNewTrack();
+
+            document.querySelectorAll('.demo-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const style = btn.dataset.demo;
+                    if (style) loadDemo(style);
+                };
+            });
+        }
+
+        function init() {
+            renderInstrumentLibrary();
+            renderTracks();
+            bind();
+            setTimeout(() => { loadDemo('pop'); initAudio(); }, 200);
+            showToast('✨ 多轨道编曲器 | 点击乐器库切换音色 | 点击 + 添加新轨道');
+        }
+        init();
+    </script>
+</body>
+</html>
